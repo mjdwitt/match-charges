@@ -35,7 +35,7 @@ where
         // then, we need to filter those candidates down to those that don't use the same charge
         // for multiple orders
         .filter(|candidate: &Vec<(O, Vec<C>)>| {
-            let seen = HashSet::new();
+            let mut seen = HashSet::new();
             for charge in candidate
                 .iter()
                 .map(|(_, c)| c)

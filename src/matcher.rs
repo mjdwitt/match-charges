@@ -35,16 +35,19 @@ where
         // then, we need to filter those candidates down to those that don't use the same charge
         // for multiple orders
         .filter(|candidate: &Vec<(O, Vec<C>)>| {
-            charges
-                == &candidate
-                    .iter()
-                    .map(|(_, c)| c)
-                    .fold(BinaryHeap::new(), |mut h, cs| {
-                        let mut bhcs = cs.into_iter().map(C::clone).collect();
-                        h.append(&mut bhcs);
-                        h
-                    })
-                    .into_sorted_vec()
+            let seen = HashSet::new();
+            for charge in candidate
+                .iter()
+                .map(|(_, c)| c)
+                .flatten()
+            {
+                if seen.contains(charge) {
+                    return false;
+                }
+                seen.insert(charge);
+            }
+            
+            return true;
         })
         .collect()
 }
@@ -102,6 +105,10 @@ mod tests {
     #[case([2, 3], [1, 1, 1, 2], vec![
         vec![(2, vec![1, 1]), (3, vec![1, 2])],
         vec![(2, vec![2]), (3, vec![1, 1, 1])],
+    ])]
+    #[case([3, 7], [1, 2, 3, 4, 5], vec![
+        vec![(3, vec![1, 2]), (7, vec![3, 4])],
+        vec![(3, vec![3]), (7, vec![3, 4])],
     ])]
     fn match_charges_to_orders(
         #[case] orders: impl AsRef<[u32]>,
